@@ -13,9 +13,9 @@ from django.test import TestCase
 from allianceauth.eveonline.models import EveCharacter, EveCorporationInfo
 
 from taxtools.models import (
-    CharacterPayoutTaxConfiguration, CharacterRattingTaxConfiguration,
-    CorpTaxConfiguration, CorpTaxHistory, CorpTaxPayoutTaxConfiguration,
-    CorpTaxRecord, MIN_DATE, MAX_DATE,
+    MAX_DATE, MIN_DATE, CharacterPayoutTaxConfiguration,
+    CharacterRattingTaxConfiguration, CorpTaxConfiguration, CorpTaxHistory,
+    CorpTaxPayoutTaxConfiguration, CorpTaxRecord,
 )
 
 

@@ -1,10 +1,10 @@
 import logging
 from datetime import timedelta
+
 from ninja import NinjaAPI
 from ninja.security import django_auth
 
 from django.utils import timezone
-
 
 from . import models
 

@@ -8,11 +8,11 @@ from math import floor, log
 import yaml
 from corptools.models import (
     CharacterWalletJournalEntry, CorporationAudit,
-    CorporationWalletJournalEntry, EveName, Notification,
-    Structure, StructureService
+    CorporationWalletJournalEntry, EveName, Notification, Structure,
+    StructureService,
 )
-from eve_sde.models import Region, SolarSystem, ItemType
 from corptools.providers import esi_openapi
+from eve_sde.models import ItemType, Region, SolarSystem
 from invoices.models import Invoice
 
 from django.contrib.auth.models import User
@@ -849,7 +849,7 @@ class CorpTaxPerServiceModuleConfiguration(models.Model):
             structures = ", ".join(structures)
         else:
             structures = "All"
-        
+
         return F"{self.isk_per_service:,.2f} per:{self.module_filters} For structures ({structures}) in: {regions}"
 
     def __str_discord__(self) -> str:
