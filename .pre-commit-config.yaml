@@ -3,113 +3,185 @@
 # Update this file:
 #   pre-commit autoupdate
 
+# Set the default language versions for the hooks
+default_language_version:
+  python: python3  # Force all Python hooks to use Python 3
+  node: 26.13.1  # Force all Node hooks to use this specific Node version
+
+# Globally exclude files
+# https://pre-commit.com/#top_level-exclude
+exclude: |
+  (?x)(
+    LICENSE|
+    allianceauth\/static\/allianceauth\/css\/themes\/bootstrap-locals.less|
+    \.min\.css|
+    \.min\.js|
+    \.po|
+    \.mo|
+    static/(.*)/libs/|
+    \.ice
+  )
+
 repos:
   # Code Upgrades
-  - repo: https://github.com/asottile/pyupgrade
-    rev: v3.17.0
-    hooks:
-      - id: pyupgrade
-        args: [--py38-plus]
+  ## Django
   - repo: https://github.com/adamchainz/django-upgrade
-    rev: 1.20.0
+    rev: 1.33.0
     hooks:
       - id: django-upgrade
-        args: [--target-version=4.0]
-  # Code Logic
-  - repo: https://github.com/pycqa/isort
-    rev: 5.13.2
+        args:
+          - --target-version=5.2 # Minimum supported Django version for AA. Update as needed.
+
+  - repo: https://github.com/adamchainz/djade-pre-commit
+    rev: 1.10.0
     hooks:
-      - id: isort
-        name: isort (python)
-  - repo: https://github.com/pre-commit/pygrep-hooks
-    rev: v1.10.0
+      - id: djade
+        name: Djade
+        description: Check for problems in Django template files.
+        args:
+          - --target-version=5.2 # Minimum supported Django version for AA. Update as needed.
+
+  ## Python
+  - repo: https://github.com/asottile/pyupgrade
+    rev: v3.22.0
     hooks:
-      - id: python-check-mock-methods
-      - id: python-no-log-warn
-      - id: python-use-type-annotations
-      - id: text-unicode-replacement-char
+      - id: pyupgrade
+        args:
+          - --py312-plus # Minimum supported Python version for AA. Update as needed.
+
   # Formatting
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.6.0
+    rev: v6.0.0
     hooks:
-      # Identify invalid files
+      ## Identify invalid files
       - id: check-ast
+        name: check-ast (Python)
+        description: Check for syntax errors in Python files.
+
       - id: check-yaml
+        name: check-yaml (YAML)
+        description: Check for syntax errors in YAML files.
+
       - id: check-json
+        name: check-json (JSON)
+        description: Check for syntax errors in JSON files.
+
       - id: check-toml
+        name: check-toml (TOML)
+        description: Check for syntax errors in TOML files.
+
       - id: check-xml
+        name: check-xml (XML)
+        description: Check for syntax errors in XML files.
+
       # git checks
       - id: check-merge-conflict
+        name: Check for merge conflict strings
+        description: Check for files that contain merge conflict strings.
+
       - id: check-added-large-files
-        args: [--maxkb=1000]
+        name: Check for large files
+        description: Check for large files that were added to the repository.
+        args:
+          - --maxkb=1000
+
       - id: detect-private-key
+        name: Detect private key
+        description: Check for private keys in the repository.
+
       - id: check-case-conflict
-      # Python checks
-      #      - id: check-docstring-first
+        name: Check for case conflicts
+        description: Check for files with names that differ only in case.
+
+      ## Python checks
+      # - id: check-docstring-first
+      #   name: Check for docstring in first line
+      #   description: Check that the first line of a file is a docstring.
+
       - id: debug-statements
-      #      - id: requirements-txt-fixer
-      - id: fix-encoding-pragma
-        args: [--remove]
+        name: Check for debug statements
+        description: Check for print statements and pdb imports.
+
+      - id: requirements-txt-fixer
+        name: Fix requirements.txt
+        description: Fix the formatting of requirements.txt files.
+
       - id: fix-byte-order-marker
-      # General quality checks
+        name: Fix byte order marker
+        description: Fix the byte order marker in Python files.
+
+      - id: check-builtin-literals
+        name: Check for built-in literals
+        description: Check for built-in literals in Python code.
+
+      ## General quality checks
       - id: mixed-line-ending
-        args: [--fix=lf]
+        name: Mixed line ending
+        description: Check for mixed line endings.
+        args:
+          - --fix=lf
+
       - id: trailing-whitespace
-        args: [--markdown-linebreak-ext=md]
-        exclude: |
-          (?x)(
-            \.min\.css|
-            \.min\.js|
-            \.po|
-            \.mo|
-            swagger\.json
-          )
+        name: Trailing whitespace
+        description: Check for trailing whitespace.
+        args:
+          - --markdown-linebreak-ext=md
+
       - id: check-executables-have-shebangs
+        name: Check for shebangs in executables
+        description: Check that executables have shebangs.
+
       - id: end-of-file-fixer
-        exclude: |
-          (?x)(
-            \.min\.css|
-            \.min\.js|
-            \.po|
-            \.mo|
-            swagger\.json
-          )
+        name: End of file fixer
+        description: Ensure that files end with a newline.
+
   - repo: https://github.com/editorconfig-checker/editorconfig-checker.python
-    rev: 3.0.3
+    rev: 3.11.1
     hooks:
       - id: editorconfig-checker
-        exclude: |
-          (?x)(
-            LICENSE|
-            allianceauth\/static\/allianceauth\/css\/themes\/bootstrap-locals.less|
-            \.po|
-            \.mo|
-            swagger\.json
-          )
-  - repo: https://github.com/pycqa/flake8
-    rev: 7.1.1
+
+  - repo: https://github.com/igorshubovych/markdownlint-cli
+    rev: v0.50.1
     hooks:
-      - id: flake8
-        additional_dependencies: [Flake8-pyproject]
+      - id: markdownlint
+        language: node
+        args:
+          - --disable=MD013
+
   - repo: https://github.com/asottile/yesqa
     rev: v1.5.0
     hooks:
       - id: yesqa
+        name: YesQA
+        description: Check for extraneous `# noqa` comments.
+
+  - repo: https://github.com/PyCQA/isort
+    rev: 10.0.0b3
+    hooks:
+      - id: isort
+        name: Isort
+        description: Sort imports.
+
   # Infrastructure
+  ## pyproject.toml
   - repo: https://github.com/tox-dev/pyproject-fmt
-    rev: 2.2.1
+    rev: v2.31.4
     hooks:
       - id: pyproject-fmt
-        name: pyproject.toml formatter
-        description: "Format the pyproject.toml file."
         args:
           - --indent=4
         additional_dependencies:
-          - tox==4.15.1 # https://github.com/tox-dev/tox/releases/latest
+          - tox==4.67.15 # https://github.com/tox-dev/tox/releases/latest
 
   - repo: https://github.com/abravalheri/validate-pyproject
-    rev: v0.19
+    rev: 'v0.27'
     hooks:
       - id: validate-pyproject
-        name: Validate pyproject.toml
-        description: "Validate the pyproject.toml file."
+
+  ## tox.ini
+  - repo: https://github.com/tox-dev/tox-ini-fmt
+    rev: 1.10.4
+    hooks:
+      - id: tox-ini-fmt
+        name: tox.ini formatter
+        description: Format the tox.ini file.
