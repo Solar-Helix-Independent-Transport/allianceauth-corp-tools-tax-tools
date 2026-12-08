@@ -759,7 +759,7 @@ class CorpTaxPerMemberTaxConfiguration(models.Model):
         help_text="State to assign this member tax rate to."
     )
 
-    isk_per_main = models.IntegerField(default=20000000)
+    isk_per_main = models.BigIntegerField(default=20000000)
 
     class Meta:
         verbose_name = "Tax: Corp Member Main"
@@ -827,7 +827,7 @@ class CorpTaxPerMemberTaxConfiguration(models.Model):
 
 
 class CorpTaxPerServiceModuleConfiguration(models.Model):
-    isk_per_service = models.IntegerField(default=20000000)
+    isk_per_service = models.BigIntegerField(default=20000000)
 
     module_filters = models.TextField(
         help_text="Comma Delimited list of service module types to Tax eg, Manufacturing (Standard),Manufacturing (Capitals),Manufacturing (Super Capitals)")
