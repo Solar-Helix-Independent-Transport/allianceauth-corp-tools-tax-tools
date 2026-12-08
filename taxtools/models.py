@@ -828,15 +828,23 @@ class CorpTaxPerMemberTaxConfiguration(models.Model):
 
 
 class CorpTaxPerServiceModuleConfiguration(models.Model):
-    isk_per_service = models.BigIntegerField(default=20000000)
+    isk_per_service = models.BigIntegerField(
+        default=20000000,
+        help_text=_("Amount of ISK to charge per structure meeting this config"))
+
+    description = models.CharField(
+        max_length=1000,
+        blank=True,
+        help_text=_("Internal description of this config"))
 
     module_filters = models.TextField(
-        help_text=_("Comma Delimited list of service module types to Tax eg, Manufacturing (Standard),Manufacturing (Capitals),Manufacturing (Super Capitals)"))
+        help_text=_("A structure containing any one of the following Module Services is taxed by this config : Comma Delimited list of service module types to Tax eg, Manufacturing (Standard),Manufacturing (Capitals),Manufacturing (Super Capitals)"))
 
     structure_type_filter = models.ManyToManyField(
         ItemType,
         limit_choices_to={"group__category_id": 65},
-        blank=True
+        blank=True,
+        help_text=_("Structure types to limit this tax to. Leave blank for all structure types.")
     )
 
     region_filter = models.ManyToManyField(
@@ -872,7 +880,7 @@ class CorpTaxPerServiceModuleConfiguration(models.Model):
         verbose_name_plural = _("Tax: Structure Service")
 
     def get_service_counts(self):  # TODO update
-        services = self.module_filters.split(",")
+        services = [s.strip() for s in self.module_filters.split(",") if s.strip()]
         structure_services = StructureService.objects.filter(
             name__in=services
         )

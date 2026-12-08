@@ -5,17 +5,19 @@ from unittest import mock
 
 from corptools.models import (
     CharacterAudit, CorporationAudit, CorporationWalletDivision,
-    CorporationWalletJournalEntry, EveName,
+    CorporationWalletJournalEntry, EveName, Structure, StructureService,
 )
 
 from django.test import TestCase
+from django.utils import timezone as tzone
 
 from allianceauth.eveonline.models import EveCharacter, EveCorporationInfo
 
 from taxtools.models import (
     MAX_DATE, MIN_DATE, CharacterPayoutTaxConfiguration,
     CharacterRattingTaxConfiguration, CorpTaxConfiguration, CorpTaxHistory,
-    CorpTaxPayoutTaxConfiguration, CorpTaxRecord,
+    CorpTaxPayoutTaxConfiguration, CorpTaxPerServiceModuleConfiguration,
+    CorpTaxRecord,
 )
 
 
@@ -474,3 +476,52 @@ class TestRerunTaxesIncludesCorporateTaxes(TestCase):
         self._mock_esi(mock_esi)
         result = self.tax_config.rerun_taxes(self.record.id)
         self.assertIn(self.entry.entry_id, result["corp_trans_ids"])
+
+
+# ---------------------------------------------------------------------------
+# CorpTaxPerServiceModuleConfiguration.get_service_counts filter parsing
+# ---------------------------------------------------------------------------
+
+class TestServiceModuleFilterParsing(TestCase):
+
+    @classmethod
+    def setUpTestData(cls):
+        corp = EveCorporationInfo.objects.create(
+            corporation_id=98000010, corporation_name="Service Corp",
+            corporation_ticker="SVC", member_count=10
+        )
+        audit = CorporationAudit.objects.create(
+            corporation=corp,
+            update_timestamps={"structures": tzone.now().isoformat()},
+        )
+        cls.structure = Structure.objects.create(
+            corporation=audit, profile_id=1, reinforce_hour=12,
+            state="shield_vulnerable", structure_id=1030000000001,
+            system_id=30000142, type_id=35825, name="Lab",
+        )
+        StructureService.objects.create(
+            structure=cls.structure, name="Invention", state="online"
+        )
+
+    def _count(self, filters):
+        config = CorpTaxPerServiceModuleConfiguration.objects.create(
+            isk_per_service=1000, module_filters=filters
+        )
+        return {c["corp"]: c["total_structures"] for c in config.get_service_counts()}
+
+    def test_matches_entries_after_comma_space(self):
+        counts = self._count(
+            "Material Efficiency Research, Time Efficiency Research, Blueprint Copying, Invention"
+        )
+        self.assertEqual(counts, {98000010: 1})
+
+    def test_ignores_empty_entries(self):
+        counts = self._count(" Invention , ,")
+        self.assertEqual(counts, {98000010: 1})
+
+    def test_structure_counted_once_for_multiple_matching_services(self):
+        StructureService.objects.create(
+            structure=self.structure, name="Blueprint Copying", state="online"
+        )
+        counts = self._count("Blueprint Copying,Invention")
+        self.assertEqual(counts, {98000010: 1})
