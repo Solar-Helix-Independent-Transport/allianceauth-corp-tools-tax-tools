@@ -1,0 +1,224 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-08 11:05+1000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+#: taxtools/management/commands/tax_explain.py:18
+msgid "Bootstrap the Tax Module"
+msgstr ""
+
+#: taxtools/models.py:49 taxtools/models.py:50
+msgid "Tax: Character Ratting"
+msgstr ""
+
+#: taxtools/models.py:56 taxtools/models.py:63 taxtools/models.py:70
+msgid "Everywhere"
+msgstr ""
+
+#: taxtools/models.py:265 taxtools/models.py:591
+msgid "Corporation that sent isk to character, Blank for Any Corporation"
+msgstr ""
+
+#: taxtools/models.py:269 taxtools/models.py:595
+msgid "Transaction types to tax. eg bounty_prizes,corporate_reward_payout"
+msgstr ""
+
+#: taxtools/models.py:277 taxtools/models.py:278
+msgid "Tax: Character Wallet"
+msgstr ""
+
+#: taxtools/models.py:600 taxtools/models.py:601
+msgid "Tax: Corporate Wallet"
+msgstr ""
+
+#: taxtools/models.py:760
+msgid "State to assign this member tax rate to."
+msgstr ""
+
+#: taxtools/models.py:766 taxtools/models.py:767
+msgid "Tax: Corp Member Main"
+msgstr ""
+
+#: taxtools/models.py:834
+msgid ""
+"Comma Delimited list of service module types to Tax eg, Manufacturing "
+"(Standard),Manufacturing (Capitals),Manufacturing (Super Capitals)"
+msgstr ""
+
+#: taxtools/models.py:843
+msgid "Regions to limit this tax to."
+msgstr ""
+
+#: taxtools/models.py:852 taxtools/models.py:860 taxtools/models.py:867
+msgid "All"
+msgstr ""
+
+#: taxtools/models.py:871 taxtools/models.py:872
+msgid "Tax: Structure Service"
+msgstr ""
+
+#: taxtools/models.py:934 taxtools/models.py:935
+msgid "Records: Corporate"
+msgstr ""
+
+#: taxtools/models.py:956
+msgid "Admin: Corporate Tax Credit"
+msgstr ""
+
+#: taxtools/models.py:957
+msgid "Admin: Corporate Tax Credits"
+msgstr ""
+
+#: taxtools/models.py:985 taxtools/models.py:986
+msgid "Config: Corporate"
+msgstr ""
+
+#: taxtools/models.py:1044 taxtools/models.py:1069 taxtools/models.py:1094
+#: taxtools/models.py:1327 taxtools/models.py:1352 taxtools/models.py:1377
+#, python-format
+msgid "%(name)s: %(amount)s (%(rate)s%% of Total Earnings)"
+msgstr ""
+
+#: taxtools/models.py:1119 taxtools/models.py:1402
+#, python-format
+msgid ""
+"Main Character Tax: $%(amount)s (%(state)s: %(count)s Mains @ %(rate)s Per)"
+msgstr ""
+
+#: taxtools/models.py:1143 taxtools/models.py:1427
+#, python-format
+msgid ""
+"Industry Structures Tax: $%(amount)s (%(count)s Structure @ %(rate)s Per)"
+msgstr ""
+
+#: taxtools/models.py:1205
+#, python-format
+msgid "Original: Ƶ%(amount)s paid in full with Credits"
+msgstr ""
+
+#: taxtools/models.py:1218
+#, python-format
+msgid ""
+"Original: Ƶ%(amount)s\n"
+"Offset by Ƶ%(credits)s"
+msgstr ""
+
+#: taxtools/models.py:1252
+msgid "Alliance Taxes"
+msgstr ""
+
+#: taxtools/models.py:1258
+#, python-format
+msgid "Alliance Taxes %(date)s"
+msgstr ""
+
+#: taxtools/tasks.py:51
+msgid "No Channel ID set"
+msgstr ""
+
+#: taxtools/tasks.py:55
+msgid "Tax Pending"
+msgstr ""
+
+#: taxtools/tasks.py:56
+msgid "Tax yet to be invoiced since last invoice date"
+msgstr ""
+
+#: taxtools/tasks.py:57
+msgid "Start Date"
+msgstr ""
+
+#: taxtools/tasks.py:58
+msgid "End Date"
+msgstr ""
+
+#: taxtools/tasks.py:62
+msgid "Corps to Invoice"
+msgstr ""
+
+#: taxtools/tasks.py:66
+msgid "Ratting Tax"
+msgstr ""
+
+#: taxtools/tasks.py:69
+msgid "Character Activity Tax"
+msgstr ""
+
+#: taxtools/tasks.py:72
+msgid "Corporate Activity Tax"
+msgstr ""
+
+#: taxtools/tasks.py:75
+msgid "Member Taxes"
+msgstr ""
+
+#: taxtools/tasks.py:78
+msgid "Structure Services Taxes"
+msgstr ""
+
+#: taxtools/tasks.py:81
+msgid "Total Tax"
+msgstr ""
+
+#: taxtools/tax_cog.py:69 taxtools/tax_cog.py:83
+msgid "Missing Permissions..."
+msgstr ""
+
+#: taxtools/tax_cog.py:72
+msgid "Requested Tax Stats!"
+msgstr ""
+
+#: taxtools/tax_cog.py:88
+msgid "Ratting"
+msgstr ""
+
+#: taxtools/tax_cog.py:94
+msgid "Character Activity"
+msgstr ""
+
+#: taxtools/tax_cog.py:100
+msgid "Corporate Activity"
+msgstr ""
+
+#: taxtools/tax_cog.py:106
+msgid "Corporate Members"
+msgstr ""
+
+#: taxtools/tax_cog.py:112
+msgid "Structure Services"
+msgstr ""
+
+#: taxtools/tax_cog.py:117
+msgid "Tax Status!"
+msgstr ""
+
+#: taxtools/tax_cog.py:118
+#, python-format
+msgid "See below configured taxes for `%(name)s`!"
+msgstr ""
+
+#: taxtools/tax_cog.py:125 taxtools/tax_cog.py:130
+msgid "None"
+msgstr ""
+
+#: taxtools/tax_cog.py:132
+msgid "Included Alliances"
+msgstr ""
+
+#: taxtools/tax_cog.py:133
+msgid "Exempted Corps"
+msgstr ""

@@ -23,6 +23,7 @@ from django.db.models import Count, ExpressionWrapper, F
 from django.db.models.functions import Coalesce
 from django.forms import model_to_dict
 from django.utils import timezone as tzone
+from django.utils.translation import gettext, gettext_lazy as _
 
 from allianceauth.authentication.models import State
 from allianceauth.eveonline.models import (
@@ -45,28 +46,28 @@ class CharacterRattingTaxConfiguration(models.Model):
     region_filter = models.ManyToManyField(Region, blank=True)
 
     class Meta:
-        verbose_name = "Tax: Character Ratting"
-        verbose_name_plural = "Tax: Character Ratting"
+        verbose_name = _("Tax: Character Ratting")
+        verbose_name_plural = _("Tax: Character Ratting")
 
     def __str__(self) -> str:
         regions = "`, `".join(
             self.region_filter.all().values_list("name", flat=True))
         if not len(regions):
-            regions = "Everywhere"
+            regions = gettext("Everywhere")
         return F"{self.name}: {self.tax:,.2f}% in:{regions}"
 
     def __str_discord__(self) -> str:
         regions = "`, `".join(
             self.region_filter.all().values_list("name", flat=True))
         if not len(regions):
-            regions = "Everywhere"
+            regions = gettext("Everywhere")
         return F"**{self.name}** `{self.tax:,.2f}`% in:\n`{regions}`"
 
     def __str_console__(self) -> str:
         regions = "`, `".join(
             self.region_filter.all().values_list("name", flat=True))
         if not len(regions):
-            regions = "Everywhere"
+            regions = gettext("Everywhere")
         return F"{self.name} \033[31m{self.tax:,.2f}%\033[39m in:\033[32m{regions}\033[32m"
 
     def get_payment_data(self, start_date=MIN_DATE, end_date=MAX_DATE, alliance_filter=None):
@@ -261,11 +262,11 @@ class CharacterPayoutTaxConfiguration(models.Model):
         blank=True,
         null=True,
         default=None,
-        help_text="Corporation that sent isk to character, Blank for Any Corporation"
+        help_text=_("Corporation that sent isk to character, Blank for Any Corporation")
     )
 
     wallet_transaction_type = models.CharField(max_length=150,
-                                               help_text="Transaction types to tax. eg bounty_prizes,corporate_reward_payout")
+                                               help_text=_("Transaction types to tax. eg bounty_prizes,corporate_reward_payout"))
 
     tax = models.DecimalField(max_digits=5, decimal_places=2, default=5.0)
 
@@ -273,8 +274,8 @@ class CharacterPayoutTaxConfiguration(models.Model):
         permissions = (
             ('access_tax_tools_ui', 'Can View Tax Tools UI'),
         )
-        verbose_name = "Tax: Character Wallet"
-        verbose_name_plural = "Tax: Character Wallet"
+        verbose_name = _("Tax: Character Wallet")
+        verbose_name_plural = _("Tax: Character Wallet")
 
     def __str__(self) -> str:
         return F"{self.name} {self.tax:,.2f}% of {self.wallet_transaction_type} from {self.corporation.name if self.corporation else 'all'}"
@@ -587,17 +588,17 @@ class CorpTaxPayoutTaxConfiguration(models.Model):
         blank=True,
         null=True,
         default=None,
-        help_text="Corporation that sent isk to character, Blank for Any Corporation"
+        help_text=_("Corporation that sent isk to character, Blank for Any Corporation")
     )
 
     wallet_transaction_type = models.CharField(max_length=150,
-                                               help_text="Transaction types to tax. eg bounty_prizes,corporate_reward_payout")
+                                               help_text=_("Transaction types to tax. eg bounty_prizes,corporate_reward_payout"))
 
     tax = models.DecimalField(max_digits=5, decimal_places=2, default=5.0)
 
     class Meta:
-        verbose_name = "Tax: Corporate Wallet"
-        verbose_name_plural = "Tax: Corporate Wallet"
+        verbose_name = _("Tax: Corporate Wallet")
+        verbose_name_plural = _("Tax: Corporate Wallet")
 
     def __str__(self) -> str:
         return F"{self.name} {self.tax:,.2f}% of {self.wallet_transaction_type} from {self.corporation.name if self.corporation else 'all'}"
@@ -756,14 +757,14 @@ class CorpTaxPerMemberTaxConfiguration(models.Model):
     state = models.ForeignKey(
         State,
         on_delete=models.CASCADE,
-        help_text="State to assign this member tax rate to."
+        help_text=_("State to assign this member tax rate to.")
     )
 
     isk_per_main = models.BigIntegerField(default=20000000)
 
     class Meta:
-        verbose_name = "Tax: Corp Member Main"
-        verbose_name_plural = "Tax: Corp Member Main"
+        verbose_name = _("Tax: Corp Member Main")
+        verbose_name_plural = _("Tax: Corp Member Main")
 
     def __str__(self) -> str:
         return F"{self.state} @ ${self.isk_per_main:,.2f} per main"
@@ -830,7 +831,7 @@ class CorpTaxPerServiceModuleConfiguration(models.Model):
     isk_per_service = models.BigIntegerField(default=20000000)
 
     module_filters = models.TextField(
-        help_text="Comma Delimited list of service module types to Tax eg, Manufacturing (Standard),Manufacturing (Capitals),Manufacturing (Super Capitals)")
+        help_text=_("Comma Delimited list of service module types to Tax eg, Manufacturing (Standard),Manufacturing (Capitals),Manufacturing (Super Capitals)"))
 
     structure_type_filter = models.ManyToManyField(
         ItemType,
@@ -839,7 +840,7 @@ class CorpTaxPerServiceModuleConfiguration(models.Model):
     )
 
     region_filter = models.ManyToManyField(
-        Region, blank=True, help_text="Regions to limit this tax to.")
+        Region, blank=True, help_text=_("Regions to limit this tax to."))
 
     def __str__(self) -> str:
         regions = ", ".join(
@@ -848,7 +849,7 @@ class CorpTaxPerServiceModuleConfiguration(models.Model):
         if len(structures):
             structures = ", ".join(structures)
         else:
-            structures = "All"
+            structures = gettext("All")
 
         return F"{self.isk_per_service:,.2f} per:{self.module_filters} For structures ({structures}) in: {regions}"
 
@@ -856,19 +857,19 @@ class CorpTaxPerServiceModuleConfiguration(models.Model):
         regions = "`, `".join(
             self.region_filter.all().values_list("name", flat=True))
         if not len(regions):
-            regions = "All"
+            regions = gettext("All")
         return F"`{self.isk_per_service:,.2f}` per:\n`{self.module_filters}`\nFor structures in:\n`{regions}`"
 
     def __str_console__(self) -> str:
         regions = "`, `".join(
             self.region_filter.all().values_list("name", flat=True))
         if not len(regions):
-            regions = "All"
+            regions = gettext("All")
         return F"\033[31m{self.isk_per_service:,.2f}\033[39m per:\033[32m{self.module_filters}\033[39m For structures in: \033[32m{regions}\033[39m"
 
     class Meta:
-        verbose_name = "Tax: Structure Service"
-        verbose_name_plural = "Tax: Structure Service"
+        verbose_name = _("Tax: Structure Service")
+        verbose_name_plural = _("Tax: Structure Service")
 
     def get_service_counts(self):  # TODO update
         services = self.module_filters.split(",")
@@ -930,8 +931,8 @@ class CorpTaxRecord(models.Model):
         max_digits=20, decimal_places=2, null=True, default=None)
 
     class Meta:
-        verbose_name = "Records: Corporate"
-        verbose_name_plural = "Records: Corporate"
+        verbose_name = _("Records: Corporate")
+        verbose_name_plural = _("Records: Corporate")
 
 
 class ExtendedJsonEncoder(DjangoJSONEncoder):
@@ -952,8 +953,8 @@ class CorporateTaxCredits(models.Model):
     last_updated = models.DateTimeField(auto_now=True)
 
     class Meta:
-        verbose_name = "Admin: Corporate Tax Credit"
-        verbose_name_plural = f"{verbose_name}s"
+        verbose_name = _("Admin: Corporate Tax Credit")
+        verbose_name_plural = _("Admin: Corporate Tax Credits")
 
     def __str__(self) -> str:
         return F"{self.corp.corporation_name} [Credits:{self.credit_balance:,.2f}]"
@@ -981,8 +982,8 @@ class CorpTaxConfiguration(models.Model):
         return F"{self.Name}"
 
     class Meta:
-        verbose_name = "Config: Corporate"
-        verbose_name_plural = "Config: Corporate"
+        verbose_name = _("Config: Corporate")
+        verbose_name_plural = _("Config: Corporate")
 
     @classmethod
     def get_last_invoice_date(cls):
@@ -1040,7 +1041,11 @@ class CorpTaxConfiguration(models.Model):
                         output['total_tax'] += amount
                         output['ratting'] += amount
                         tax_invoices[cid]['messages'].append(
-                            f"{tax.name}: {self.human_format(amount)} ({tax.tax:,.1f}% of Total Earnings)")
+                            gettext("%(name)s: %(amount)s (%(rate)s%% of Total Earnings)") % {
+                                "name": tax.name,
+                                "amount": self.human_format(amount),
+                                "rate": f"{tax.tax:,.1f}",
+                            })
                     char_trans_ids += data['trans_ids']
 
         logger.debug("TAXTOOLS: Starting character_taxes_included")
@@ -1061,7 +1066,11 @@ class CorpTaxConfiguration(models.Model):
                         output['total_tax'] += amount
                         output['char'] += amount
                         tax_invoices[cid]['messages'].append(
-                            f"{tax.name}: {self.human_format(amount)} ({tax.tax:,.1f}% of Total Earnings)")
+                            gettext("%(name)s: %(amount)s (%(rate)s%% of Total Earnings)") % {
+                                "name": tax.name,
+                                "amount": self.human_format(amount),
+                                "rate": f"{tax.tax:,.1f}",
+                            })
                     char_trans_ids += data['trans_ids']
 
         logger.debug("TAXTOOLS: Starting corporate_taxes_included")
@@ -1082,7 +1091,11 @@ class CorpTaxConfiguration(models.Model):
                         output['total_tax'] += amount
                         output['corp'] += amount
                         tax_invoices[cid]['messages'].append(
-                            f"{tax.name}: {self.human_format(amount)} ({tax.tax:,.1f}% of Total Earnings)")
+                            gettext("%(name)s: %(amount)s (%(rate)s%% of Total Earnings)") % {
+                                "name": tax.name,
+                                "amount": self.human_format(amount),
+                                "rate": f"{tax.tax:,.1f}",
+                            })
                     corp_trans_ids += data['trans_ids']
 
         logger.debug("TAXTOOLS: Starting corporate_member_tax_included")
@@ -1103,7 +1116,12 @@ class CorpTaxConfiguration(models.Model):
                         output['total_tax'] += amount
                         output['member'] += amount
                         tax_invoices[cid]['messages'].append(
-                            f"Main Character Tax: ${self.human_format(amount)} ({tax.state.name}: {data['main_count']} Mains @ {self.human_format(tax.isk_per_main)} Per)")
+                            gettext("Main Character Tax: $%(amount)s (%(state)s: %(count)s Mains @ %(rate)s Per)") % {
+                                "amount": self.human_format(amount),
+                                "state": tax.state.name,
+                                "count": data['main_count'],
+                                "rate": self.human_format(tax.isk_per_main),
+                            })
         logger.debug("TAXTOOLS: Starting corporate_structure_tax_included")
         for tax in self.corporate_structure_tax_included.all():
             _taxes = tax.get_invoice_data()
@@ -1122,7 +1140,11 @@ class CorpTaxConfiguration(models.Model):
                         output['structure'] += amount
 
                         tax_invoices[cid]['messages'].append(
-                            f"Industry Structures Tax: ${self.human_format(amount)} ({data['services_count']} Structure @ {self.human_format(tax.isk_per_service)} Per)")
+                            gettext("Industry Structures Tax: $%(amount)s (%(count)s Structure @ %(rate)s Per)") % {
+                                "amount": self.human_format(amount),
+                                "count": data['services_count'],
+                                "rate": self.human_format(tax.isk_per_service),
+                            })
         logger.debug("TAXTOOLS: Done corporate_structure_tax_included")
         return {"taxes": tax_invoices, "raw": output, "char_trans_ids": char_trans_ids, "corp_trans_ids": corp_trans_ids}
 
@@ -1178,7 +1200,12 @@ class CorpTaxConfiguration(models.Model):
                 start_bal = invoice.amount
                 if credits > start_bal:
                     # set invoice to paid
-                    invoice.note = f"{invoice.note}\n\nOriginal: Ƶ{invoice.amount:,.2f} paid in full with Credits"
+                    invoice.note = "{}\n\n{}".format(
+                        invoice.note,
+                        gettext("Original: Ƶ%(amount)s paid in full with Credits") % {
+                            "amount": f"{invoice.amount:,.2f}"
+                        },
+                    )
                     invoice.paid = True
                     invoice.save()
                     _offsets.credit_balance = _offsets.credit_balance - start_bal
@@ -1186,7 +1213,13 @@ class CorpTaxConfiguration(models.Model):
                     return start_bal
                 elif credits < start_bal:
                     # offset the total and set a new total
-                    invoice.note = f"{invoice.note}\n\nOriginal: Ƶ{invoice.amount:,.2f}\nOffset by Ƶ{credits:,.2f}"
+                    invoice.note = "{}\n\n{}".format(
+                        invoice.note,
+                        gettext("Original: Ƶ%(amount)s\nOffset by Ƶ%(credits)s") % {
+                            "amount": f"{invoice.amount:,.2f}",
+                            "credits": f"{credits:,.2f}",
+                        },
+                    )
                     invoice.amount = invoice.amount - credits
                     invoice.save()
                     _offsets.credit_balance = 0
@@ -1216,13 +1249,13 @@ class CorpTaxConfiguration(models.Model):
                 logger.error(e, exc_info=True)
 
             try:
-                invoice.notify(message=invoice.note, title="Alliance Taxes")
+                invoice.notify(message=invoice.note, title=gettext("Alliance Taxes"))
             except ObjectDoesNotExist:
                 pass
 
         taxes['total_credits_used'] = total_offsets_used
         record = CorpTaxRecord.objects.create(
-            name=f"Alliance Taxes {end_date}",
+            name=gettext("Alliance Taxes %(date)s") % {"date": end_date},
             start_date=start_date,
             end_date=end_date,
             total_tax=total_tax,
@@ -1291,7 +1324,11 @@ class CorpTaxConfiguration(models.Model):
                         output['total_tax'] += amount
                         output['ratting'] += amount
                         tax_invoices[cid]['messages'].append(
-                            f"{tax.name}: {self.human_format(amount)} ({tax.tax:,.1f}% of Total Earnings)")
+                            gettext("%(name)s: %(amount)s (%(rate)s%% of Total Earnings)") % {
+                                "name": tax.name,
+                                "amount": self.human_format(amount),
+                                "rate": f"{tax.tax:,.1f}",
+                            })
                     char_trans_ids += data['trans_ids']
 
         logger.debug("TAXTOOLS: Starting character_taxes_included")
@@ -1312,7 +1349,11 @@ class CorpTaxConfiguration(models.Model):
                         output['total_tax'] += amount
                         output['char'] += amount
                         tax_invoices[cid]['messages'].append(
-                            f"{tax.name}: {self.human_format(amount)} ({tax.tax:,.1f}% of Total Earnings)")
+                            gettext("%(name)s: %(amount)s (%(rate)s%% of Total Earnings)") % {
+                                "name": tax.name,
+                                "amount": self.human_format(amount),
+                                "rate": f"{tax.tax:,.1f}",
+                            })
                     char_trans_ids += data['trans_ids']
 
         logger.debug("TAXTOOLS: Starting corporate_taxes_included")
@@ -1333,7 +1374,11 @@ class CorpTaxConfiguration(models.Model):
                         output['total_tax'] += amount
                         output['corp'] += amount
                         tax_invoices[cid]['messages'].append(
-                            f"{tax.name}: {self.human_format(amount)} ({tax.tax:,.1f}% of Total Earnings)")
+                            gettext("%(name)s: %(amount)s (%(rate)s%% of Total Earnings)") % {
+                                "name": tax.name,
+                                "amount": self.human_format(amount),
+                                "rate": f"{tax.tax:,.1f}",
+                            })
                     corp_trans_ids += data['trans_ids']
 
         logger.debug("TAXTOOLS: Starting corporate_member_tax_included")
@@ -1354,7 +1399,12 @@ class CorpTaxConfiguration(models.Model):
                         output['total_tax'] += amount
                         output['member'] += amount
                         tax_invoices[cid]['messages'].append(
-                            f"Main Character Tax: ${self.human_format(amount)} ({tax.state.name}: {data['main_count']} Mains @ {self.human_format(tax.isk_per_main)} Per)")
+                            gettext("Main Character Tax: $%(amount)s (%(state)s: %(count)s Mains @ %(rate)s Per)") % {
+                                "amount": self.human_format(amount),
+                                "state": tax.state.name,
+                                "count": data['main_count'],
+                                "rate": self.human_format(tax.isk_per_main),
+                            })
 
         logger.debug("TAXTOOLS: Starting corporate_structure_tax_included")
         for tax in self.corporate_structure_tax_included.all():
@@ -1374,7 +1424,11 @@ class CorpTaxConfiguration(models.Model):
                         output['structure'] += amount
 
                         tax_invoices[cid]['messages'].append(
-                            f"Industry Structures Tax: ${self.human_format(amount)} ({data['services_count']} Structure @ {self.human_format(tax.isk_per_service)} Per)")
+                            gettext("Industry Structures Tax: $%(amount)s (%(count)s Structure @ %(rate)s Per)") % {
+                                "amount": self.human_format(amount),
+                                "count": data['services_count'],
+                                "rate": self.human_format(tax.isk_per_service),
+                            })
 
         logger.debug("TAXTOOLS: Done rerun_taxes")
 

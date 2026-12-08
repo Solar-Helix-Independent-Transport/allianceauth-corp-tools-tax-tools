@@ -2,6 +2,7 @@ from corptools.models import EveName
 from django_celery_beat.models import CrontabSchedule, PeriodicTask
 
 from django.core.management.base import BaseCommand
+from django.utils.translation import gettext_lazy as _
 
 from allianceauth.authentication.models import State
 
@@ -14,7 +15,7 @@ from taxtools.tasks import send_taxes
 
 
 class Command(BaseCommand):
-    help = 'Bootstrap the Tax Module'
+    help = _('Bootstrap the Tax Module')
 
     def handle(self, *args, **options):
         self.stdout.write("Checking for Taxes!")

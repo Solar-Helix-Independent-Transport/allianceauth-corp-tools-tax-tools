@@ -6,6 +6,7 @@ from celery import chain, shared_task
 from discord import Embed
 
 from django.core.cache import cache
+from django.utils.translation import gettext as _
 
 from allianceauth.services.tasks import QueueOnce
 
@@ -47,35 +48,35 @@ def send_taxes(self, config_id=1):
 @shared_task(bind=True, base=QueueOnce)
 def send_tax_status(self, config_id=1, channel_id=0):
     if not channel_id:
-        return "No Channel ID set"
+        return _("No Channel ID set")
     from aadiscordbot.tasks import send_message
     ct = models.CorpTaxConfiguration.objects.get(pk=config_id)
     start, end, data = ct.get_invoice_data()
-    embed = Embed(title="Tax Pending",
-                  description="Tax yet to be invoiced since last invoice date")
-    embed.add_field(name="Start Date", value=start, inline=True)
-    embed.add_field(name="End Date", value=end, inline=True)
+    embed = Embed(title=_("Tax Pending"),
+                  description=_("Tax yet to be invoiced since last invoice date"))
+    embed.add_field(name=_("Start Date"), value=start, inline=True)
+    embed.add_field(name=_("End Date"), value=end, inline=True)
     total = 0
     for c, d in data['taxes'].items():
         total += d['total_tax']
-    embed.add_field(name="Corps to Invoice", inline=False,
+    embed.add_field(name=_("Corps to Invoice"), inline=False,
                     value=f"{len(data['taxes'])}")
 
     if data['raw']['ratting']:
-        embed.add_field(name="Ratting Tax", inline=True,
+        embed.add_field(name=_("Ratting Tax"), inline=True,
                         value=f"${data['raw']['ratting']:,}")
     if data['raw']['char']:
-        embed.add_field(name="Character Activity Tax",
+        embed.add_field(name=_("Character Activity Tax"),
                         inline=True, value=f"${data['raw']['char']:,}")
     if data['raw']['corp']:
-        embed.add_field(name="Corporate Activity Tax",
+        embed.add_field(name=_("Corporate Activity Tax"),
                         inline=True, value=f"${data['raw']['corp']:,}")
     if data['raw']['member']:
-        embed.add_field(name="Member Taxes", inline=True,
+        embed.add_field(name=_("Member Taxes"), inline=True,
                         value=f"${data['raw']['member']:,}")
     if data['raw']['structure']:
-        embed.add_field(name="Structure Services Taxes",
+        embed.add_field(name=_("Structure Services Taxes"),
                         inline=True, value=f"${data['raw']['structure']:,}")
 
-    embed.add_field(name="Total Tax", inline=False, value=f"${total:,}")
+    embed.add_field(name=_("Total Tax"), inline=False, value=f"${total:,}")
     send_message(embed=embed, channel_id=channel_id)
